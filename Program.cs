@@ -1,39 +1,50 @@
-﻿using Microsoft.Extensions.Configuration;
-using OpenAI.Chat;
+﻿using Microsoft.Extensions.AI;
+using Microsoft.Extensions.Configuration;
+using OpenAI;
+using System.ClientModel;
 
-var config = new ConfigurationBuilder()
+
+// get credentials from user secrets
+IConfiguration config = new ConfigurationBuilder()
     .AddUserSecrets<Program>()
     .Build();
 
-string apiKey = config["OpenAI:ApiKey"] ?? throw new InvalidOperationException("OpenAI:API key not found in user secrets.");
+var credentials = new ApiKeyCredential(config["OpenAI:ApiKey"] ?? throw new InvalidOperationException("OpenAI API key is not configured. Please set it in user secrets."));
 
-ChatClient client = new(model: "gpt-5.4-mini", apiKey: apiKey);
+var options = new OpenAIClientOptions();
+
+IChatClient client = new OpenAIClient(credentials, options)
+    .GetChatClient("gpt-5.4-mini")
+    .AsIChatClient();
+
 
 List <ChatMessage> messages = [
-    new SystemChatMessage("You are a helpful C# and .NET tutor. Keep answers concise.")
+    new (ChatRole.System, "You are a helpful assistant.")
 ];
-
-Console.WriteLine("AI Tutor ready! Type 'exit' to quit. \n");
 
 while (true)
 {
     Console.ForegroundColor = ConsoleColor.Cyan;
     Console.Write("You: ");
     Console.ResetColor();
-    
-    string? input = Console.ReadLine();
-    if (string.IsNullOrEmpty(input) || input.Equals("exit", StringComparison.OrdinalIgnoreCase))
+    string? userprompt = Console.ReadLine();
+
+    if (string.IsNullOrEmpty(userprompt) || string.Equals(userprompt, "exit", StringComparison.OrdinalIgnoreCase))
+    {
         break;
+    }
 
-    messages.Add(new AssistantChatMessage(input));
+    messages.Add(new (ChatRole.User, userprompt));
 
-    ChatCompletion completion = await client.CompleteChatAsync(messages);
-    string reply = completion.Content[0].Text;
+    ChatResponse completion = await client.GetResponseAsync(messages);
 
-    messages.Add(new AssistantChatMessage(reply));
+    messages.Add(new (ChatRole.Assistant, completion.Text));
 
     Console.ForegroundColor = ConsoleColor.Green;
-    Console.WriteLine($"\nAI: {reply}\n");
-
+    Console.WriteLine($"\nAI: {completion.Text}");
+    Console.ResetColor();
+    Console.ForegroundColor = ConsoleColor.Yellow;
+    Console.WriteLine($"\nTokens used: Input = {completion.Usage?.InputTokenCount}, Output = {completion.Usage?.OutputTokenCount}\n");
     Console.ResetColor();
 }
+
