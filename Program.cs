@@ -17,7 +17,8 @@ IChatClient client = new OpenAIClient(credentials, options)
     .GetChatClient("gpt-5.4-mini")
     .AsIChatClient();
 
-
+#region Chat Loop
+/*
 List <ChatMessage> messages = [
     new (ChatRole.System, "You are a helpful assistant.")
 ];
@@ -47,4 +48,16 @@ while (true)
     Console.WriteLine($"\nTokens used: Input = {completion.Usage?.InputTokenCount}, Output = {completion.Usage?.OutputTokenCount}\n");
     Console.ResetColor();
 }
+*/
+#endregion
 
+#region Streaming
+string prompt = "What is AI? explain max 200 words";
+
+var responseStream = client.GetStreamingResponseAsync(prompt);
+
+await foreach (var message in responseStream)
+{
+    Console.Write(message.Text);
+}
+#endregion
