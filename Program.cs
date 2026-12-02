@@ -110,7 +110,7 @@ while (true)
 #endregion
 
 #region Classification
-
+/*
 var classificationPrompt = """
 Please classify the following sentences into categories:
 - 'complaint'
@@ -129,9 +129,21 @@ Console.WriteLine($"User >>> {classificationPrompt}");
 ChatResponse classificationresponse = await client.GetResponseAsync(classificationPrompt);
 
 Console.WriteLine($"\nAssistant >>> {classificationresponse.Text}");
+*/
 #endregion
 
 #region Summarization
+var summaryPrompt = """
+Summarize the following blog in 1 concise sentences:
+
+*Microservices architecture is increasingly popular in building complex applications, but it comes with additional overhead. It's crucial to ensure each service is as small and focused as possible, and that the team invests in robust CI/CD pipelines to manage deployments and updates. Proper monitoring is also essential to maintain reliability as the system grows. By embracing these practices, teams can leverage the benefits of microservices while minimizing the associated challenges.*
+""";
+
+Console.WriteLine($"User >>> {summaryPrompt}");
+
+ChatResponse summaryResponse = await client.GetResponseAsync(summaryPrompt);
+
+Console.WriteLine($"\nAssistant >>> {summaryResponse.Text}");
 #endregion
 
 #region Sentiment Analysis
