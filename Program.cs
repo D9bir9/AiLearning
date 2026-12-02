@@ -52,6 +52,7 @@ while (true)
 #endregion
 
 #region Streaming
+/*
 string prompt = "What is AI? explain max 200 words";
 
 var responseStream = client.GetStreamingResponseAsync(prompt);
@@ -59,5 +60,49 @@ var responseStream = client.GetStreamingResponseAsync(prompt);
 await foreach (var message in responseStream)
 {
     Console.Write(message.Text);
+}
+*/
+#endregion
+
+#region Streaming Chat Loop
+List<ChatMessage> messages = [
+    new ChatMessage(ChatRole.System, "You are a senior C# and .Net developer. Explain things in a simple way, as if you're teaching a Junior developer.")
+];
+
+
+int inputTokenCount = 0;
+int outputTokenCount = 0;
+while (true)
+{
+    Console.ForegroundColor = ConsoleColor.Cyan;
+    Console.Write("You: ");
+    Console.ResetColor();
+    string? userprompt = Console.ReadLine();
+
+    if (string.IsNullOrEmpty(userprompt) || string.Equals(userprompt, "exit", StringComparison.OrdinalIgnoreCase))
+    {
+        Console.ForegroundColor = ConsoleColor.Yellow;
+        Console.WriteLine($"\nTokens used: Input = {inputTokenCount}, Output = {outputTokenCount}\n");
+        Console.ResetColor();
+        break;
+    }
+    messages.Add(new ChatMessage(ChatRole.User, userprompt));
+
+    var responseStream = client.GetStreamingResponseAsync(messages);
+
+    Console.ForegroundColor = ConsoleColor.Green;
+    Console.Write("\nAI: ");
+    await foreach (var message in responseStream)
+    {
+        Console.Write(message.Text);
+    }
+    Console.WriteLine("\n");
+    Console.ResetColor();
+
+    ChatResponse response = await responseStream.ToChatResponseAsync();
+    messages.Add(new ChatMessage(ChatRole.Assistant, response.Text));
+    
+    inputTokenCount += Convert.ToInt32(response.Usage?.InputTokenCount);
+    outputTokenCount += Convert.ToInt32(response.Usage?.OutputTokenCount);
 }
 #endregion
