@@ -65,6 +65,7 @@ await foreach (var message in responseStream)
 #endregion
 
 #region Streaming Chat Loop
+/*
 List<ChatMessage> messages = [
     new ChatMessage(ChatRole.System, "You are a senior C# and .Net developer. Explain things in a simple way, as if you're teaching a Junior developer.")
 ];
@@ -101,8 +102,37 @@ while (true)
 
     ChatResponse response = await responseStream.ToChatResponseAsync();
     messages.Add(new ChatMessage(ChatRole.Assistant, response.Text));
-    
+
     inputTokenCount += Convert.ToInt32(response.Usage?.InputTokenCount);
     outputTokenCount += Convert.ToInt32(response.Usage?.OutputTokenCount);
 }
+*/
+#endregion
+
+#region Classification
+
+var classificationPrompt = """
+Please classify the following sentences into categories:
+- 'complaint'
+- 'suggestion'
+- 'praise'
+- 'other'
+
+1) "I love the new layout!"
+2) "You should add a night mode."
+3) "When I try to log in, it keeps failing."
+4) "This app is decent."
+""";
+
+Console.WriteLine($"User >>> {classificationPrompt}");
+
+ChatResponse classificationresponse = await client.GetResponseAsync(classificationPrompt);
+
+Console.WriteLine($"\nAssistant >>> {classificationresponse.Text}");
+#endregion
+
+#region Summarization
+#endregion
+
+#region Sentiment Analysis
 #endregion
