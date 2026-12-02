@@ -133,6 +133,7 @@ Console.WriteLine($"\nAssistant >>> {classificationresponse.Text}");
 #endregion
 
 #region Summarization
+/*
 var summaryPrompt = """
 Summarize the following blog in 1 concise sentences:
 
@@ -144,7 +145,23 @@ Console.WriteLine($"User >>> {summaryPrompt}");
 ChatResponse summaryResponse = await client.GetResponseAsync(summaryPrompt);
 
 Console.WriteLine($"\nAssistant >>> {summaryResponse.Text}");
+*/
 #endregion
 
 #region Sentiment Analysis
+var analysisPrompt = """
+You will analyze the sentiment of the following product reviews.
+Each line is its own review.. Output the sentiment of each review in a bulleted list and then provide a general sentiment of all reviews.
+
+I bought this product and it's amazing. Ilove it!
+This product is terrible. I hate it.
+I'm not sure about this product. It's okay.
+I found this product based on the other reviews. It worked for a bit, and then it didn't.
+""";
+
+Console.WriteLine($"User >>> {analysisPrompt}");
+
+ChatResponse responseAnalysis = await client.GetResponseAsync(analysisPrompt);
+
+Console.WriteLine($"\nAssistant >>> {responseAnalysis.Text}");
 #endregion
